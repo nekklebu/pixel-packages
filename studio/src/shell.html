@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio</title>
+<style>
+:root{
+  --bg:#15131f; --bg2:#1d1a2b; --panel:#241f36; --panel2:#2d2742;
+  --line:#3a3252; --line2:#4a4168;
+  --ink:#efeaff; --dim:#a49cc4; --dimmer:#7a7398;
+  --gold:#ffcf6b; --mint:#7ee0c0; --rose:#ff8fb0; --sky:#8fc4ff; --plum:#c78ff0;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 12px/1.45 var(--mono);
+  display:flex;flex-direction:column;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 9px;cursor:pointer}
+button:hover{background:var(--panel2);border-color:var(--line2)}
+button.on{background:var(--panel2);border-color:var(--gold);color:var(--gold)}
+button.danger:hover{background:#8f3348;border-color:#8f3348;color:#fff}
+button.primary{background:var(--panel2);border-color:var(--line2)}
+select,input[type=text],input[type=number],textarea{
+  background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+input[type=color]{width:32px;height:22px;padding:0;border:1px solid var(--line);border-radius:5px;background:none;cursor:pointer}
+input[type=range]{accent-color:var(--gold);flex:1;min-width:0}
+kbd{background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:0 4px;font-size:10px;color:var(--dim)}
+
+#bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg2);
+  border-bottom:1px solid var(--line);flex:none}
+.brand{font-weight:700;letter-spacing:.3px}
+.brand .sub{font-weight:400;color:var(--dimmer);margin-left:8px;font-size:10px}
+#modes{display:flex;gap:3px;margin-left:6px}
+#bar .sp{flex:1}
+#bar .files{display:flex;gap:5px;align-items:center}
+
+#wrap{flex:1;display:grid;grid-template-columns:212px 1fr 302px;min-height:0}
+#left,#right{overflow-y:auto;background:var(--bg2)}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line)}
+#centre{overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:14px;background:#0f0d18}
+
+.pane{padding:11px 12px;border-bottom:1px solid var(--line)}
+.pane h3{font:600 10px/1 var(--mono);letter-spacing:1.4px;color:var(--dimmer);
+  text-transform:uppercase;margin-bottom:9px}
+.hint{font-size:10px;color:var(--dimmer);line-height:1.55;margin-top:6px}
+.row{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.row>span:first-child{flex:0 0 72px;color:var(--dim);font-size:11px}
+.row b{flex:0 0 40px;text-align:right;font-size:11px;color:var(--gold)}
+.row select,.row input[type=text],.row input[type=number]{flex:1;min-width:0}
+.col{display:block;margin-bottom:6px}
+.col>span{display:block;color:var(--dim);font-size:11px;margin-bottom:3px}
+.col textarea{width:100%;resize:vertical}
+.check{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);margin-bottom:4px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:7px 0}
+.checks label{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--dim)}
+.rowbtns{display:flex;gap:4px;margin-top:6px}
+.rowbtns button{flex:1;font-size:10px;padding:5px 4px}
+
+.tools{display:flex;flex-wrap:wrap;gap:3px}
+.tools button{padding:5px 7px;font-size:10px}
+.paints{display:flex;flex-direction:column;gap:3px}
+.paints button{display:flex;align-items:center;gap:7px;text-align:left;padding:5px 7px;font-size:11px}
+.sw{width:14px;height:14px;border-radius:3px;border:1px solid #0006;flex:none}
+.layers{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.layers button{font-size:10px;padding:5px 9px}
+
+#grid{image-rendering:pixelated;
+  background:repeating-conic-gradient(#1b1828 0% 25%, #221e31 0% 50%) 50%/16px 16px;
+  border:1px solid var(--line2);cursor:crosshair}
+#roomPrev{max-width:100%;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px}
+#status{font-size:10px;color:var(--dimmer);min-height:14px}
+
+.preview{background:#0f0d18;border:1px solid var(--line);border-radius:8px;
+  padding:10px;text-align:center;margin-bottom:8px}
+.preview canvas{image-rendering:pixelated;max-width:100%}
+#sock{font-size:10px;color:var(--dimmer);margin-bottom:8px}
+
+#src{width:100%;height:150px;background:#0f0d18;border:1px solid var(--line);border-radius:8px;
+  color:var(--mint);font:400 10px/1.4 var(--mono);padding:8px;resize:vertical;white-space:pre}
+.feat{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:11px}
+.feat .n{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.chips button{font-size:9px;padding:3px 6px}
+
+.mode-only{display:none}
+body[data-kind=grid] .k-grid{display:block}
+body[data-kind=form] .k-form{display:block}
+body[data-kind=grid] .k-grid.flexy{display:flex}
+</style>
+</head>
+<body data-mode="" data-kind="grid">
+
+<header id="bar">
+  <div class="brand"><span id="studioTitle">Studio</span><span class="sub">a tool, not the app</span></div>
+  <div id="modes"></div>
+  <span class="sp"></span>
+  <div class="files">
+    <select id="startFrom" title="Start from an existing one"></select>
+    <button id="newBtn">New</button>
+    <button id="openBtn">Open…</button>
+    <button id="saveBtn" class="primary">Save .json</button>
+    <button id="pngBtn" title="Export the preview as a PNG">PNG</button>
+    <button id="sheetBtn" title="Every mood, side by side">Sheet</button>
+    <input type="file" id="fileIn" accept=".json" hidden>
+  </div>
+</header>
+
+<main id="wrap">
+  <!-- ============================ LEFT ============================ -->
+  <aside id="left">
+    <div class="pane mode-only k-grid">
+      <h3>Tools</h3>
+      <div id="tools" class="tools"></div>
+      <label class="row"><span>Brush</span>
+        <input type="range" id="brush" min="1" max="4" value="1"><b id="brushVal">1</b></label>
+      <label class="row"><span>Zoom</span>
+        <input type="range" id="zoom" min="3" max="14" value="7"><b id="zoomVal">7×</b></label>
+      <div class="checks">
+        <label><input type="checkbox" id="mirror" checked> Mirror <kbd>M</kbd></label>
+        <label><input type="checkbox" id="onion" checked> Other layers</label>
+        <label><input type="checkbox" id="guides" checked> Guides</label>
+        <label><input type="checkbox" id="gridChk" checked> Grid</label>
+      </div>
+      <div class="rowbtns">
+        <button id="undo">↶ Undo</button>
+        <button id="redo">↷ Redo</button>
+      </div>
+      <div class="rowbtns">
+        <button id="flipBtn" title="Mirror this layer onto itself">Flip</button>
+        <button id="clearLayer" class="danger">Clear</button>
+      </div>
+    </div>
+
+    <div class="pane mode-only k-grid">
+      <h3>Paint</h3>
+      <p class="hint">You are painting <b>roles</b>, not colours — that is what lets one
+        drawing wear every colourway. Draw flat; the outline and the light are added for you.</p>
+      <div id="paints" class="paints"></div>
+    </div>
+
+    <div id="modeLeft"></div>
+  </aside>
+
+  <!-- ============================ CENTRE ========================== -->
+  <section id="centre">
+    <div id="layers" class="layers mode-only k-grid flexy"></div>
+    <p class="hint mode-only k-grid" id="layerHelp"></p>
+    <canvas id="grid" class="mode-only k-grid"></canvas>
+    <img id="roomPrev" class="mode-only k-form" alt="">
+    <p class="hint" id="status"></p>
+  </section>
+
+  <!-- ============================ RIGHT =========================== -->
+  <aside id="right">
+    <div class="pane">
+      <h3>Live</h3>
+      <div class="preview"><canvas id="prevCv"></canvas></div>
+      <p id="sock">—</p>
+      <div id="modeLive"></div>
+    </div>
+
+    <div id="modePanels"></div>
+
+    <div class="pane">
+      <h3>Identity</h3>
+      <label class="row"><span>Name</span><input type="text" id="nameIn"></label>
+      <label class="row"><span>id</span><input type="text" id="idIn"></label>
+      <div id="modeIdentity"></div>
+    </div>
+
+    <div class="pane">
+      <h3>Source</h3>
+      <textarea id="src" readonly spellcheck="false"></textarea>
+      <button id="copyBtn" style="width:100%;margin-top:6px">Copy source</button>
+      <p class="hint" id="pasteHint"></p>
+    </div>
+  </aside>
+</main>
+
+<!--STUDIO-->
+</body>
+</html>

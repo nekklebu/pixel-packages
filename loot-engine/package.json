@@ -1,0 +1,11 @@
+{
+  "name": "@pixelfriend/loot-engine",
+  "version": "0.1.0",
+  "description": "Crates, rarity, pity, duplicate conversion and achievements. Content and persistence are injected, so it is not tied to any one game.",
+  "main": "index.js",
+  "files": ["index.js", "src/", "README.md"],
+  "scripts": {
+    "test": "node test/loot.test.js"
+  },
+  "license": "UNLICENSED"
+}
