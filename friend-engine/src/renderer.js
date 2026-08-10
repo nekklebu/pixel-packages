@@ -28,9 +28,28 @@ module.exports = function install(TB) {
 
   // ---- pixel plotting into RGBA -----------------------------------
   let r_ = 0, g_ = 0, b_ = 0, a_ = 255;
+  /* A missing colour used to die here on `undefined.slice(...)`, three layers
+     below whatever actually forgot to pass one, so the stack named the victim
+     and never the culprit.
+
+     Now: paint it magenta and name the caller ONCE. Magenta because it is
+     visible and obviously wrong — a silent fallback to black hides the bug on
+     a dark backdrop. Once because this runs per colour-set, and a `trace` in
+     here emits millions of stacks and makes the test suite look hung rather
+     than slow. */
+  const _noColour = {};
   function rgb(hex) {
+    if (typeof hex !== 'string' || hex.charCodeAt(0) !== 35) {
+      const at = ((new Error().stack || '').split('\n')[2] || '?').trim();
+      if (!_noColour[at]) {
+        _noColour[at] = 1;
+        console.warn('[renderer] no colour (' + hex + ') from ' + at);
+      }
+      hex = '#ff00ff';
+    }
     r_ = parseInt(hex.slice(1, 3), 16); g_ = parseInt(hex.slice(3, 5), 16); b_ = parseInt(hex.slice(5, 7), 16);
   }
+
   function plot(x, y, alpha) {
     x |= 0; y |= 0;
     if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -61,6 +80,10 @@ module.exports = function install(TB) {
       for (let i = 0; i < sp.w; i++) {
         const v = sp.d[j * sp.w + (flip ? sp.w - 1 - i : i)];
         if (v === S.EMPTY) continue;
+        /* A slot the LUT does not define is skipped rather than painted.
+           Silent on purpose: sprites legitimately carry slots a given LUT has
+           no opinion about, so warning here would cry wolf on every frame.
+           The loud one is `rgb()`, for colours that were meant to exist. */
         const hex = opts.tint || lut[v];
         if (!hex) continue;
         plotHex(x + i + dx, y + j, hex, alpha);
